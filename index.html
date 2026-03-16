@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乌鱼丸 — 嗚喵活動全程分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #111318;
+  --bg3: #181b22;
+  --bg4: #1e2230;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8a90a0;
+  --text3: #4a5060;
+  --accent: #4f9eff;
+  --accent2: #38d9a0;
+  --accent3: #ff7043;
+  --accent4: #ffd740;
+  --t1: #4f9eff;
+  --t2: #38d9a0;
+  --t3: #ff7043;
+  --t4: #8a90a0;
+  --glow: rgba(79,158,255,0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(180deg, #0d1020 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%; transform: translateX(-50%);
+  width: 500px; height: 200px;
+  background: radial-gradient(ellipse, rgba(79,158,255,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.header-badge {
+  display: inline-block;
+  background: rgba(79,158,255,0.1);
+  border: 1px solid rgba(79,158,255,0.3);
+  color: var(--accent);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+.header h1 {
+  font-size: clamp(24px,4vw,40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.header-sub {
+  color: var(--text2);
+  font-size: 13px;
+  font-family: 'Space Mono', monospace;
+}
+
+/* Layout */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.section { padding: 32px 0; }
+.section-title {
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* KPI cards */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 32px; }
+@media(max-width:700px){ .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+.kpi {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi:hover { border-color: var(--border2); }
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.kpi.k1::before { background: var(--accent); }
+.kpi.k2::before { background: var(--accent2); }
+.kpi.k3::before { background: var(--accent3); }
+.kpi.k4::before { background: var(--accent4); }
+.kpi-label { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; letter-spacing: 0.06em; margin-bottom: 8px; }
+.kpi-val { font-size: 22px; font-weight: 700; font-family: 'Space Mono', monospace; line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--text2); }
+.kpi.k1 .kpi-val { color: var(--accent); }
+.kpi.k2 .kpi-val { color: var(--accent2); }
+.kpi.k3 .kpi-val { color: var(--accent3); }
+.kpi.k4 .kpi-val { color: var(--accent4); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+.tab {
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  transition: all 0.15s;
+}
+.tab:hover { border-color: var(--border2); color: var(--text); }
+.tab.active { background: var(--bg4); border-color: var(--accent); color: var(--accent); }
+
+/* Chart */
+.chart-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.chart-title { font-size: 12px; color: var(--text2); margin-bottom: 16px; font-family: 'Space Mono', monospace; }
+.chart-wrap { position: relative; width: 100%; }
+
+/* Legend */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* Two col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:650px){ .two-col { grid-template-columns: 1fr; } }
+
+/* Stats panel */
+.stats-panel {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-label { color: var(--text2); }
+.stat-val { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; }
+
+/* Tier bar */
+.tier-bar-wrap { margin: 16px 0; }
+.tier-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.tier-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+.tier-label-item { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; }
+
+/* Phase list */
+.phases { display: flex; flex-direction: column; gap: 8px; }
+.phase-item {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: start;
+  transition: border-color 0.15s;
+}
+.phase-item:hover { border-color: var(--border2); }
+.phase-name { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.phase-time { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; }
+.phase-note { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.phase-badge {
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  padding: 3px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.badge-active { background: rgba(56,217,160,0.12); color: var(--accent2); border: 1px solid rgba(56,217,160,0.2); }
+.badge-slow { background: rgba(255,215,64,0.1); color: var(--accent4); border: 1px solid rgba(255,215,64,0.2); }
+.badge-idle { background: rgba(255,112,67,0.1); color: var(--accent3); border: 1px solid rgba(255,112,67,0.2); }
+
+/* Table */
+.table-wrap { overflow-x: auto; max-height: 480px; overflow-y: auto; }
+.table-wrap::-webkit-scrollbar { width: 4px; height: 4px; }
+.table-wrap::-webkit-scrollbar-track { background: var(--bg3); }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead { position: sticky; top: 0; z-index: 2; }
+th {
+  background: var(--bg4);
+  color: var(--text3);
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.05em;
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border2);
+  white-space: nowrap;
+}
+th.r, td.r { text-align: right; }
+td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+tr:hover td { background: var(--bg4); }
+.tier-t1 { color: var(--t1); font-weight: 700; }
+.tier-t2 { color: var(--t2); font-weight: 700; }
+.tier-t3 { color: var(--t3); font-weight: 700; }
+.tier-t4 { color: var(--t4); }
+.delta-pos { color: #6ee7b7; }
+.delta-zero { color: var(--text3); }
+.ma-val { color: #b39ddb; }
+
+/* Content area */
+#view-content { }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text3);
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+}
+
+/* Dist chart area */
+.dist-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; }
+.dist-bar-label { width: 110px; color: var(--text2); text-align: right; }
+.dist-bar-track { flex: 1; background: var(--bg4); border-radius: 3px; height: 14px; overflow: hidden; }
+.dist-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+.dist-bar-val { width: 50px; color: var(--text2); font-family: 'Space Mono', monospace; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <div class="header-badge">PJSK · 嗚喵、明日もまた会え · EVENT ANALYSIS</div>
+    <h1>乌鱼丸 全程分析報告</h1>
+    <div class="header-sub">2026-03-10 15:00 → 2026-03-16 21:01 ｜ 151 records</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="section-title">核心指標</div>
+    <div class="kpi-grid">
+      <div class="kpi k1">
+        <div class="kpi-label">FINAL SCORE</div>
+        <div class="kpi-val" id="kpi-final">—</div>
+        <div class="kpi-sub" id="kpi-final-sub">—</div>
+      </div>
+      <div class="kpi k2">
+        <div class="kpi-label">TOTAL GAIN</div>
+        <div class="kpi-val" id="kpi-gain">—</div>
+        <div class="kpi-sub" id="kpi-gain-sub">—</div>
+      </div>
+      <div class="kpi k3">
+        <div class="kpi-label">PEAK HOURLY</div>
+        <div class="kpi-val" id="kpi-peak">—</div>
+        <div class="kpi-sub" id="kpi-peak-sub">—</div>
+      </div>
+      <div class="kpi k4">
+        <div class="kpi-label">AVG HOURLY</div>
+        <div class="kpi-val" id="kpi-avg">—</div>
+        <div class="kpi-sub" id="kpi-avg-sub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs + Views -->
+  <div class="section" style="padding-top:0">
+    <div class="section-title">互動分析</div>
+    <div class="tabs">
+      <button class="tab active" onclick="setView('overview')">總覽</button>
+      <button class="tab" onclick="setView('score')">分數曲線</button>
+      <button class="tab" onclick="setView('delta')">增量分析</button>
+      <button class="tab" onclick="setView('phase')">階段解析</button>
+      <button class="tab" onclick="setView('table')">完整資料表</button>
+    </div>
+    <div id="view-content"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="container">
+    乌鱼丸 · 嗚喵活動數據分析 · Generated from ranking_history data
+  </div>
+</div>
+
+<script>
+const DATA=[{"time":"2026-03-10 15:00","tier":1,"score":66150,"delta":null},{"time":"2026-03-10 16:00","tier":2,"score":2084990,"delta":2018840},{"time":"2026-03-10 17:00","tier":2,"score":3944750,"delta":1859760},{"time":"2026-03-10 18:00","tier":3,"score":5729960,"delta":1785210},{"time":"2026-03-10 19:00","tier":3,"score":7585275,"delta":1855315},{"time":"2026-03-10 20:00","tier":3,"score":9432435,"delta":1847160},{"time":"2026-03-10 21:00","tier":4,"score":11278580,"delta":1846145},{"time":"2026-03-10 22:00","tier":2,"score":13193955,"delta":1915375},{"time":"2026-03-10 23:01","tier":4,"score":14982105,"delta":1788150},{"time":"2026-03-11 00:00","tier":4,"score":16826710,"delta":1844605},{"time":"2026-03-11 01:01","tier":4,"score":18673625,"delta":1846915},{"time":"2026-03-11 02:01","tier":4,"score":20456035,"delta":1782410},{"time":"2026-03-11 03:01","tier":4,"score":22239355,"delta":1783320},{"time":"2026-03-11 04:00","tier":3,"score":24092430,"delta":1853075},{"time":"2026-03-11 05:00","tier":4,"score":25944055,"delta":1851625},{"time":"2026-03-11 06:00","tier":3,"score":28011260,"delta":2067205},{"time":"2026-03-11 07:00","tier":3,"score":29864055,"delta":1852795},{"time":"2026-03-11 08:00","tier":3,"score":31646325,"delta":1782270},{"time":"2026-03-11 09:00","tier":3,"score":33414630,"delta":1768305},{"time":"2026-03-11 10:00","tier":3,"score":35182095,"delta":1767465},{"time":"2026-03-11 11:00","tier":3,"score":37005735,"delta":1823640},{"time":"2026-03-11 12:00","tier":3,"score":38705860,"delta":1700125},{"time":"2026-03-11 13:00","tier":3,"score":40615145,"delta":1909285},{"time":"2026-03-11 14:00","tier":3,"score":42454010,"delta":1838865},{"time":"2026-03-11 15:00","tier":3,"score":44175065,"delta":1721055},{"time":"2026-03-11 16:00","tier":3,"score":46020195,"delta":1845130},{"time":"2026-03-11 17:00","tier":3,"score":47864765,"delta":1844570},{"time":"2026-03-11 18:00","tier":3,"score":49644130,"delta":1779365},{"time":"2026-03-11 19:00","tier":3,"score":51363435,"delta":1719305},{"time":"2026-03-11 20:00","tier":3,"score":53242830,"delta":1879395},{"time":"2026-03-11 21:00","tier":3,"score":55050195,"delta":1807365},{"time":"2026-03-11 22:00","tier":3,"score":56800765,"delta":1750570},{"time":"2026-03-11 23:00","tier":3,"score":58590840,"delta":1790075},{"time":"2026-03-12 00:00","tier":3,"score":60450005,"delta":1859165},{"time":"2026-03-12 01:00","tier":3,"score":62302940,"delta":1852935},{"time":"2026-03-12 02:00","tier":3,"score":63534600,"delta":1231660},{"time":"2026-03-12 03:00","tier":3,"score":64608120,"delta":1073520},{"time":"2026-03-12 04:00","tier":3,"score":65145300,"delta":537180},{"time":"2026-03-12 05:00","tier":3,"score":65547870,"delta":402570},{"time":"2026-03-12 06:00","tier":3,"score":66592725,"delta":1044855},{"time":"2026-03-12 07:00","tier":3,"score":67922565,"delta":1329840},{"time":"2026-03-12 08:00","tier":3,"score":69788100,"delta":1865535},{"time":"2026-03-12 09:00","tier":3,"score":71657800,"delta":1869700},{"time":"2026-03-12 10:00","tier":3,"score":73588960,"delta":1931160},{"time":"2026-03-12 11:00","tier":3,"score":75396010,"delta":1807050},{"time":"2026-03-12 12:00","tier":3,"score":77256540,"delta":1860530},{"time":"2026-03-12 13:00","tier":3,"score":79120325,"delta":1863785},{"time":"2026-03-12 14:00","tier":3,"score":80853455,"delta":1733130},{"time":"2026-03-12 15:01","tier":3,"score":82651755,"delta":1798300},{"time":"2026-03-12 16:01","tier":3,"score":84581305,"delta":1929550},{"time":"2026-03-12 17:01","tier":3,"score":86386535,"delta":1805230},{"time":"2026-03-12 18:01","tier":2,"score":88183400,"delta":1796865},{"time":"2026-03-12 19:00","tier":2,"score":90028110,"delta":1844710},{"time":"2026-03-12 20:00","tier":2,"score":91880800,"delta":1852690},{"time":"2026-03-12 21:00","tier":2,"score":93673710,"delta":1792910},{"time":"2026-03-12 22:00","tier":2,"score":95527800,"delta":1854090},{"time":"2026-03-12 23:00","tier":2,"score":97376710,"delta":1848910},{"time":"2026-03-13 00:00","tier":2,"score":99215540,"delta":1838830},{"time":"2026-03-13 01:00","tier":2,"score":100987800,"delta":1772260},{"time":"2026-03-13 02:00","tier":2,"score":102881860,"delta":1894060},{"time":"2026-03-13 03:00","tier":2,"score":104700215,"delta":1818355},{"time":"2026-03-13 04:00","tier":2,"score":106055910,"delta":1355695},{"time":"2026-03-13 05:00","tier":2,"score":107756245,"delta":1700335},{"time":"2026-03-13 06:00","tier":2,"score":109602670,"delta":1846425},{"time":"2026-03-13 07:00","tier":2,"score":111308605,"delta":1705935},{"time":"2026-03-13 08:00","tier":1,"score":113148590,"delta":1839985},{"time":"2026-03-13 09:00","tier":1,"score":114990850,"delta":1842260},{"time":"2026-03-13 10:00","tier":1,"score":116835560,"delta":1844710},{"time":"2026-03-13 11:00","tier":1,"score":118681950,"delta":1846390},{"time":"2026-03-13 12:00","tier":1,"score":120522705,"delta":1840755},{"time":"2026-03-13 13:00","tier":1,"score":122339240,"delta":1816535},{"time":"2026-03-13 14:00","tier":1,"score":124154305,"delta":1815065},{"time":"2026-03-13 15:00","tier":1,"score":125969685,"delta":1815380},{"time":"2026-03-13 16:00","tier":1,"score":127779115,"delta":1809430},{"time":"2026-03-13 17:00","tier":1,"score":129671460,"delta":1892345},{"time":"2026-03-13 18:00","tier":1,"score":130957260,"delta":1285800},{"time":"2026-03-13 19:00","tier":1,"score":131894560,"delta":937300},{"time":"2026-03-13 20:00","tier":1,"score":132831860,"delta":937300},{"time":"2026-03-13 21:00","tier":1,"score":133697060,"delta":865200},{"time":"2026-03-13 22:00","tier":1,"score":133697060,"delta":0},{"time":"2026-03-13 23:00","tier":1,"score":133697060,"delta":0},{"time":"2026-03-14 00:00","tier":1,"score":135513350,"delta":1816290},{"time":"2026-03-14 01:00","tier":1,"score":137392430,"delta":1879080},{"time":"2026-03-14 02:00","tier":1,"score":139200565,"delta":1808135},{"time":"2026-03-14 03:01","tier":1,"score":141007405,"delta":1806840},{"time":"2026-03-14 04:01","tier":1,"score":142728075,"delta":1720670},{"time":"2026-03-14 05:01","tier":1,"score":144388510,"delta":1660435},{"time":"2026-03-14 06:01","tier":1,"score":146181490,"delta":1792980},{"time":"2026-03-14 07:01","tier":1,"score":146815340,"delta":633850},{"time":"2026-03-14 08:00","tier":1,"score":147511280,"delta":695940},{"time":"2026-03-14 09:00","tier":1,"score":148165850,"delta":654570},{"time":"2026-03-14 10:00","tier":1,"score":148862035,"delta":696185},{"time":"2026-03-14 11:00","tier":1,"score":149557485,"delta":695450},{"time":"2026-03-14 12:00","tier":1,"score":150211810,"delta":654325},{"time":"2026-03-14 13:00","tier":1,"score":150293570,"delta":81760},{"time":"2026-03-14 14:00","tier":1,"score":150527120,"delta":233550},{"time":"2026-03-14 15:00","tier":1,"score":150737690,"delta":210570},{"time":"2026-03-14 16:00","tier":1,"score":150737690,"delta":0},{"time":"2026-03-14 17:00","tier":1,"score":150737690,"delta":0},{"time":"2026-03-14 18:00","tier":2,"score":150737690,"delta":0},{"time":"2026-03-14 19:00","tier":2,"score":150737690,"delta":0},{"time":"2026-03-14 20:00","tier":2,"score":150737690,"delta":0},{"time":"2026-03-14 21:00","tier":3,"score":150737690,"delta":0},{"time":"2026-03-14 22:00","tier":3,"score":151788330,"delta":1050640},{"time":"2026-03-14 23:00","tier":3,"score":153632130,"delta":1843800},{"time":"2026-03-15 00:00","tier":3,"score":155430675,"delta":1798545},{"time":"2026-03-15 01:00","tier":3,"score":157299780,"delta":1869105},{"time":"2026-03-15 02:00","tier":3,"score":159162725,"delta":1862945},{"time":"2026-03-15 03:00","tier":3,"score":161029625,"delta":1866900},{"time":"2026-03-15 04:00","tier":3,"score":162951810,"delta":1922185},{"time":"2026-03-15 05:00","tier":3,"score":164804715,"delta":1852905},{"time":"2026-03-15 06:00","tier":3,"score":166735630,"delta":1930915},{"time":"2026-03-15 07:00","tier":3,"score":168605505,"delta":1869875},{"time":"2026-03-15 08:00","tier":3,"score":170540725,"delta":1935220},{"time":"2026-03-15 09:00","tier":3,"score":172332095,"delta":1791370},{"time":"2026-03-15 10:00","tier":3,"score":174123430,"delta":1791335},{"time":"2026-03-15 11:01","tier":3,"score":175917915,"delta":1794485},{"time":"2026-03-15 12:01","tier":3,"score":177704630,"delta":1786715},{"time":"2026-03-15 13:01","tier":3,"score":179229615,"delta":1524985},{"time":"2026-03-15 14:00","tier":3,"score":180507435,"delta":1277820},{"time":"2026-03-15 15:00","tier":3,"score":182306645,"delta":1799210},{"time":"2026-03-15 16:00","tier":3,"score":184162695,"delta":1856050},{"time":"2026-03-15 17:00","tier":3,"score":185834960,"delta":1672265},{"time":"2026-03-15 18:00","tier":3,"score":187694860,"delta":1859900},{"time":"2026-03-15 19:00","tier":3,"score":189494455,"delta":1799595},{"time":"2026-03-15 20:00","tier":3,"score":191365485,"delta":1871030},{"time":"2026-03-15 21:00","tier":3,"score":193171870,"delta":1806385},{"time":"2026-03-15 22:00","tier":3,"score":194973215,"delta":1801345},{"time":"2026-03-15 23:00","tier":3,"score":196836720,"delta":1863505},{"time":"2026-03-16 00:00","tier":2,"score":198631905,"delta":1795185},{"time":"2026-03-16 01:00","tier":2,"score":200501350,"delta":1869445},{"time":"2026-03-16 02:00","tier":2,"score":202280995,"delta":1779645},{"time":"2026-03-16 03:00","tier":2,"score":204063790,"delta":1782795},{"time":"2026-03-16 04:00","tier":2,"score":205914275,"delta":1850485},{"time":"2026-03-16 05:00","tier":2,"score":207755240,"delta":1840965},{"time":"2026-03-16 06:00","tier":2,"score":208833800,"delta":1078560},{"time":"2026-03-16 07:00","tier":2,"score":210639975,"delta":1806175},{"time":"2026-03-16 08:00","tier":2,"score":212471350,"delta":1831375},{"time":"2026-03-16 09:00","tier":2,"score":214331985,"delta":1860635},{"time":"2026-03-16 10:00","tier":2,"score":216187545,"delta":1855560},{"time":"2026-03-16 11:00","tier":2,"score":218042790,"delta":1855245},{"time":"2026-03-16 12:00","tier":2,"score":219886380,"delta":1843590},{"time":"2026-03-16 13:00","tier":2,"score":221775085,"delta":1888705},{"time":"2026-03-16 14:00","tier":2,"score":222887350,"delta":1112265},{"time":"2026-03-16 15:00","tier":2,"score":223797385,"delta":910035},{"time":"2026-03-16 16:00","tier":2,"score":225674275,"delta":1876890},{"time":"2026-03-16 17:00","tier":2,"score":227597490,"delta":1923215},{"time":"2026-03-16 18:00","tier":2,"score":229457775,"delta":1860285},{"time":"2026-03-16 19:00","tier":2,"score":231315365,"delta":1857590},{"time":"2026-03-16 20:00","tier":1,"score":233235842,"delta":1920477},{"time":"2026-03-16 21:01","tier":1,"score":235091227,"delta":1855385}];
+
+const TIER_COLOR = {1:'#4f9eff',2:'#38d9a0',3:'#ff7043',4:'#8a90a0'};
+const TIER_ALPHA = {1:'rgba(79,158,255,0.7)',2:'rgba(56,217,160,0.7)',3:'rgba(255,112,67,0.7)',4:'rgba(138,144,160,0.5)'};
+
+const fmt = n => n==null?'—':n.toLocaleString();
+const fmtM = n => n==null?'—':(n/1e6).toFixed(3)+'M';
+const fmtM2 = n => (n/1e6).toFixed(2)+'M';
+const fmtM3 = n => (n/1e6).toFixed(3)+'M';
+
+const posD = DATA.filter(r=>r.delta&&r.delta>0).map(r=>r.delta);
+const maxD = Math.max(...posD), minD = Math.min(...posD);
+const avgD = Math.round(posD.reduce((a,b)=>a+b,0)/posD.length);
+const total = DATA[DATA.length-1].score - DATA[0].score;
+const tierCount = {1:0,2:0,3:0,4:0};
+DATA.forEach(r=>tierCount[r.tier]++);
+const stdDev = Math.round(Math.sqrt(posD.reduce((s,v)=>s+(v-avgD)**2,0)/posD.length));
+
+function movAvg(arr, w) {
+  return arr.map((_,i)=>{
+    const sl = arr.slice(Math.max(0,i-w+1),i+1).filter(x=>x!=null&&x>0);
+    return sl.length ? Math.round(sl.reduce((a,b)=>a+b)/sl.length) : null;
+  });
+}
+const maD = movAvg(DATA.map(r=>r.delta), 6);
+
+// Init KPIs
+document.getElementById('kpi-final').textContent = fmtM2(DATA[DATA.length-1].score);
+document.getElementById('kpi-final-sub').textContent = fmt(DATA[DATA.length-1].score);
+document.getElementById('kpi-gain').textContent = fmtM2(total);
+document.getElementById('kpi-gain-sub').textContent = `${DATA.length} 筆紀錄`;
+document.getElementById('kpi-peak').textContent = '+'+fmtM3(maxD);
+document.getElementById('kpi-peak-sub').textContent = '2026-03-11 06:00';
+document.getElementById('kpi-avg').textContent = '+'+fmtM3(avgD);
+document.getElementById('kpi-avg-sub').textContent = `±${fmt(stdDev)} 標準差`;
+
+let curView = 'overview';
+let activeCharts = [];
+
+function killCharts() { activeCharts.forEach(c=>{try{c.destroy()}catch(e){}}); activeCharts=[]; }
+
+function setView(v) {
+  curView = v;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((b,i) => {
+    if (['overview','score','delta','phase','table'][i] === v) b.classList.add('active');
+  });
+  killCharts();
+  renderContent();
+}
+
+function makeChart(id, config) {
+  const c = new Chart(document.getElementById(id), config);
+  activeCharts.push(c);
+  return c;
+}
+
+function renderContent() {
+  const el = document.getElementById('view-content');
+  if (curView==='overview') return renderOverview(el);
+  if (curView==='score') return renderScore(el);
+  if (curView==='delta') return renderDelta(el);
+  if (curView==='phase') return renderPhase(el);
+  renderTable(el);
+}
+
+function renderOverview(el) {
+  const n = DATA.length;
+  const t1p = Math.round(tierCount[1]/n*100), t2p = Math.round(tierCount[2]/n*100);
+  const t3p = Math.round(tierCount[3]/n*100), t4p = Math.round(tierCount[4]/n*100);
+
+  // Hour-of-day avg
+  const byHour = {};
+  DATA.forEach(r => {
+    if (!r.delta || r.delta<=0) return;
+    const h = parseInt(r.time.slice(11,13));
+    if (!byHour[h]) byHour[h] = [];
+    byHour[h].push(r.delta);
+  });
+  const hourLabels = Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00');
+  const hourAvg = Array.from({length:24},(_,i)=>{
+    const arr = byHour[i]; return arr&&arr.length ? Math.round(arr.reduce((a,b)=>a+b)/arr.length) : 0;
+  });
+
+  el.innerHTML = `
+  <div class="two-col" style="margin-bottom:20px">
+    <div class="chart-card">
+      <div class="chart-title">CUMULATIVE SCORE</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="ov-score"></canvas></div>
+    </div>
+    <div>
+      <div class="stats-panel" style="margin-bottom:12px">
+        <div class="stat-row"><span class="stat-label">活動期間</span><span class="stat-val" style="font-size:10px">03-10 → 03-16</span></div>
+        <div class="stat-row"><span class="stat-label">有效增量小時</span><span class="stat-val" style="color:#38d9a0">${posD.length} hr</span></div>
+        <div class="stat-row"><span class="stat-label">停止小時（delta=0）</span><span class="stat-val" style="color:#ff7043">${DATA.filter(r=>r.delta===0).length} hr</span></div>
+        <div class="stat-row"><span class="stat-label">最高增量</span><span class="stat-val" style="color:#4f9eff">+${fmt(maxD)}</span></div>
+        <div class="stat-row"><span class="stat-label">最低有效增量</span><span class="stat-val" style="color:#ffd740">+${fmt(minD)}</span></div>
+        <div class="stat-row"><span class="stat-label">增量標準差</span><span class="stat-val">±${fmt(stdDev)}</span></div>
+      </div>
+      <div class="stats-panel">
+        <div class="stat-row" style="margin-bottom:6px;border:none;padding-bottom:0"><span class="stat-label">排名分佈（出現次數）</span></div>
+        <div class="tier-bar">
+          <div style="width:${t1p}%;background:var(--t1)"></div>
+          <div style="width:${t2p}%;background:var(--t2)"></div>
+          <div style="width:${t3p}%;background:var(--t3)"></div>
+          <div style="width:${t4p}%;background:var(--t4)"></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+          ${[1,2,3,4].map(t=>`<span style="font-size:11px;color:var(--t${t})">T${t}: ${tierCount[t]}次 (${Math.round(tierCount[t]/n*100)}%)</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">AVERAGE DELTA BY HOUR OF DAY（各時段平均每小時增量）</div>
+    <div class="chart-wrap" style="height:160px"><canvas id="ov-hour"></canvas></div>
+  </div>`;
+
+  makeChart('ov-score', {
+    type:'line',
+    data:{labels:DATA.map(r=>r.time.slice(5,13)),datasets:[{
+      label:'Score',data:DATA.map(r=>r.score),
+      borderWidth:2,tension:0.3,pointRadius:0,fill:{target:'origin',above:'rgba(79,158,255,0.04)'},
+      segment:{borderColor:c=>TIER_COLOR[DATA[c.p1DataIndex]?.tier]||'#888'},
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>` ${fmt(c.parsed.y)} (T${DATA[c.dataIndex].tier})`}}},
+      scales:{x:{ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:10,font:{size:9},color:'#4a5060'},
+        grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{callback:v=>fmtM2(v),font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  makeChart('ov-hour', {
+    type:'bar',
+    data:{labels:hourLabels,datasets:[{
+      label:'Avg delta',data:hourAvg,
+      backgroundColor:hourAvg.map(v=>v>1800000?'rgba(56,217,160,0.8)':v>1200000?'rgba(79,158,255,0.7)':v>0?'rgba(255,215,64,0.6)':'rgba(255,112,67,0.4)'),
+      borderWidth:0,borderRadius:2
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>` +${fmt(c.parsed.y)}`}}},
+      scales:{x:{ticks:{font:{size:8},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.03)'}},
+        y:{ticks:{callback:v=>fmtM2(v),font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.03)'}}}}
+  });
+}
+
+function renderScore(el) {
+  el.innerHTML = `
+  <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+    ${[1,2,3,4].map(t=>`<span class="leg"><span class="leg-dot" style="background:var(--t${t})"></span><span style="color:var(--t${t})">T${t}</span></span>`).join('')}
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">SCORE PROGRESSION — colour = tier rank at that moment</div>
+    <div class="chart-wrap" style="height:340px"><canvas id="sc-main"></canvas></div>
+  </div>`;
+
+  makeChart('sc-main', {
+    type:'line',
+    data:{labels:DATA.map(r=>r.time.slice(5,16)),datasets:[{
+      label:'Score',data:DATA.map(r=>r.score),
+      borderWidth:2.5,tension:0.25,pointRadius:3,pointHoverRadius:6,fill:false,
+      segment:{borderColor:c=>TIER_COLOR[DATA[c.p1DataIndex]?.tier]||'#888'},
+      pointBackgroundColor:DATA.map(r=>TIER_COLOR[r.tier]),
+      pointBorderColor:'transparent',
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        title:i=>`${DATA[i[0].dataIndex].time}`,
+        label:c=>[` 分數: ${fmt(c.parsed.y)}`,` 排名: T${DATA[c.dataIndex].tier}`,` 增量: ${DATA[c.dataIndex].delta!=null?'+'+fmt(DATA[c.dataIndex].delta):'—'}`]
+      }}},
+      scales:{x:{ticks:{maxRotation:50,autoSkip:true,maxTicksLimit:20,font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{callback:v=>fmtM2(v),font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+}
+
+function renderDelta(el) {
+  const high = posD.filter(v=>v>=1800000).length;
+  const mid = posD.filter(v=>v>=1200000&&v<1800000).length;
+  const low = posD.filter(v=>v<1200000).length;
+  const zero = DATA.filter(r=>r.delta===0).length;
+  const total_ = posD.length + zero;
+
+  el.innerHTML = `
+  <div class="chart-card">
+    <div class="chart-title">HOURLY DELTA + 6-PERIOD MOVING AVERAGE</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="dl-main"></canvas></div>
+  </div>
+  <div class="two-col">
+    <div class="stats-panel">
+      <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.05em;margin-bottom:10px">SPEED DISTRIBUTION</div>
+      ${[
+        ['≥ 1.8M（高速）', high, 'var(--accent2)', high],
+        ['1.2M – 1.8M（中速）', mid, 'var(--accent)', mid],
+        ['< 1.2M（低速有效）', low, 'var(--accent4)', low],
+        ['= 0（停止）', zero, 'var(--accent3)', zero],
+      ].map(([l,v,c,cnt])=>`
+        <div class="dist-bar-row">
+          <div class="dist-bar-label">${l}</div>
+          <div class="dist-bar-track"><div class="dist-bar-fill" style="width:${Math.round(cnt/(total_)*100)}%;background:${c}"></div></div>
+          <div class="dist-bar-val">${v}次</div>
+        </div>`).join('')}
+    </div>
+    <div class="stats-panel">
+      <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.05em;margin-bottom:10px">KEY METRICS</div>
+      ${[
+        ['最高增量',`+${fmt(maxD)}`,'var(--accent2)'],
+        ['平均增量',`+${fmt(avgD)}`,'var(--text)'],
+        ['最低有效',`+${fmt(minD)}`,'var(--accent4)'],
+        ['標準差',`±${fmt(stdDev)}`,'var(--text2)'],
+        ['變異係數',`${(stdDev/avgD*100).toFixed(1)}%`,'var(--text2)'],
+        ['連續最長全速', posD.filter(v=>v>=1800000).length + ' hr', 'var(--accent)'],
+      ].map(([l,v,c])=>`<div class="stat-row"><span class="stat-label">${l}</span><span class="stat-val" style="color:${c}">${v}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+  makeChart('dl-main', {
+    type:'bar',
+    data:{labels:DATA.map(r=>r.time.slice(5,16)),datasets:[
+      {type:'bar',label:'增量',data:DATA.map(r=>r.delta),
+        backgroundColor:DATA.map(r=>r.delta===0?'rgba(255,112,67,0.5)':TIER_ALPHA[r.tier]),
+        borderWidth:0,borderRadius:2,yAxisID:'y'},
+      {type:'line',label:'6期MA',data:maD,
+        borderColor:'rgba(179,157,219,0.9)',borderWidth:2,pointRadius:0,tension:0.4,fill:false,yAxisID:'y'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        title:i=>`${DATA[i[0].dataIndex].time}  T${DATA[i[0].dataIndex].tier}`,
+        label:c=>c.datasetIndex===0?` 增量: ${c.parsed.y!=null&&c.parsed.y>0?'+'+fmt(c.parsed.y):'停止 0'}`:` 6期MA: +${fmt(Math.round(c.parsed.y||0))}`
+      }}},
+      scales:{x:{ticks:{maxRotation:50,autoSkip:true,maxTicksLimit:20,font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{callback:v=>fmtM2(v),font:{size:9},color:'#4a5060'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+}
+
+const PHASES=[
+  {label:'活動開局衝刺',start:'03-10 15:00',end:'03-11 06:00',type:'active',note:'全速起跑，開場即 1.7-2.0M/hr，快速積分'},
+  {label:'穩定爬升期一',start:'03-11 06:00',end:'03-12 02:00',type:'active',note:'連續 ~20hr 保持 1.7-1.9M/hr 穩定輸出'},
+  {label:'夜間低速期一',start:'03-12 02:00',end:'03-12 08:00',type:'slow',note:'明顯放緩，最低跌至 402k/hr（疑似半掛）'},
+  {label:'全速期二',start:'03-12 08:00',end:'03-13 18:00',type:'active',note:'重回 1.8-1.93M/hr，正式登頂 T1'},
+  {label:'傍晚漸速期',start:'03-13 18:00',end:'03-13 22:00',type:'slow',note:'逐步從 1.28M 降至 865k，準備暫停'},
+  {label:'停止期一',start:'03-13 22:00',end:'03-14 00:00',type:'idle',note:'完全停止 2 小時 (22:00–00:00)'},
+  {label:'全速期三',start:'03-14 00:00',end:'03-14 07:01',type:'active',note:'午夜強力復活，1.66-1.88M/hr'},
+  {label:'日間低速期',start:'03-14 07:01',end:'03-14 16:00',type:'slow',note:'降至 633-696k/hr（最低 81k），明顯放慢'},
+  {label:'停止期二',start:'03-14 16:00',end:'03-14 22:00',type:'idle',note:'最長停止 6 小時，T1→T2→T3 排名滑落'},
+  {label:'全速期四',start:'03-14 22:00',end:'03-15 13:01',type:'active',note:'大幅反彈，1.8-1.93M/hr 連續 15hr'},
+  {label:'午間輕微減速',start:'03-15 13:01',end:'03-15 15:00',type:'slow',note:'降至 1.28-1.52M/hr，短暫放緩'},
+  {label:'全速期五',start:'03-15 15:00',end:'03-16 06:00',type:'active',note:'1.8M+/hr 持續輸出至深夜'},
+  {label:'輕微波動期',start:'03-16 06:00',end:'03-16 16:00',type:'slow',note:'夾雜 1.07-1.11M/hr 的短暫低谷'},
+  {label:'最終衝刺',start:'03-16 16:00',end:'03-16 21:01',type:'active',note:'終局全開，1.85-1.92M/hr，收盤 T1'},
+];
+
+function renderPhase(el) {
+  const typeCnt = {active:0,slow:0,idle:0};
+  PHASES.forEach(p=>typeCnt[p.type]++);
+
+  el.innerHTML = `
+  <div class="two-col" style="align-items:start">
+    <div class="phases">
+      ${PHASES.map((p,i)=>`
+      <div class="phase-item">
+        <div>
+          <div class="phase-name">${p.label}</div>
+          <div class="phase-time">${p.start} → ${p.end}</div>
+          <div class="phase-note">${p.note}</div>
+        </div>
+        <span class="phase-badge badge-${p.type}">${p.type==='active'?'全速':p.type==='slow'?'低速':'停止'}</span>
+      </div>`).join('')}
+    </div>
+    <div>
+      <div class="chart-card" style="margin-bottom:16px">
+        <div class="chart-title">PHASE TYPE DISTRIBUTION</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="ph-pie"></canvas></div>
+      </div>
+      <div class="stats-panel">
+        <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.05em;margin-bottom:10px">IDLE PERIODS DETAIL</div>
+        ${DATA.filter(r=>r.delta===0).map(r=>`
+          <div class="stat-row">
+            <span class="stat-label" style="font-family:'Space Mono',monospace;font-size:11px">${r.time}</span>
+            <span class="stat-val" style="color:var(--accent3)">停止 T${r.tier}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  makeChart('ph-pie', {
+    type:'doughnut',
+    data:{
+      labels:['全速 Active','低速 Slow','停止 Idle'],
+      datasets:[{data:[typeCnt.active,typeCnt.slow,typeCnt.idle],
+        backgroundColor:['rgba(56,217,160,0.8)','rgba(255,215,64,0.7)','rgba(255,112,67,0.8)'],
+        borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'bottom',labels:{color:'#8a90a0',font:{size:11},padding:12}}}}
+  });
+}
+
+function renderTable(el) {
+  const rows = DATA.map((r,i)=>`<tr>
+    <td style="color:var(--text3);font-family:'Space Mono',monospace">${i+1}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:11px">${r.time}</td>
+    <td class="tier-t${r.tier}">T${r.tier}</td>
+    <td class="r" style="font-family:'Space Mono',monospace">${fmt(r.score)}</td>
+    <td class="r">${r.delta==null?'<span style="color:var(--text3)">—</span>':r.delta===0?'<span class="delta-zero">0</span>':
+      `<span class="delta-pos">+${fmt(r.delta)}</span>`}</td>
+    <td class="r">${maD[i]!=null?`<span class="ma-val">+${fmt(maD[i])}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+    <td class="r" style="font-size:11px;color:var(--text3)">${i>0?(r.score-DATA[i-1].score>0?`<span class="delta-pos">+${fmt(r.score-DATA[i-1].score)}</span>`:r.score===DATA[i-1].score?'<span class="delta-zero">0</span>':'—'):'—'}</td>
+  </tr>`).join('');
+
+  el.innerHTML = `
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th>
+        <th>時間</th>
+        <th>排名</th>
+        <th class="r">分數</th>
+        <th class="r">增量 Δ</th>
+        <th class="r">6期移動均</th>
+        <th class="r">實際差值</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+// Init
+renderContent();
+</script>
+</body>
+</html>
